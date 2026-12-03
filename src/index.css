@@ -1,0 +1,679 @@
+:root {
+  --ink: #0f172a;
+  --muted: #475569;
+  --line: #cbd5e1;
+  --bg: #f8fafc;
+  --panel: #ffffff;
+  --accent: #2563eb;
+  --negative: #dc2626;
+  --gold: #a16207;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 2px;
+}
+
+.site-header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 12px 24px;
+  background: var(--ink);
+}
+
+.site-header a {
+  color: #e2e8f0;
+  text-decoration: none;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.site-header a.active {
+  background: #334155;
+  color: #fff;
+}
+
+.site-header .brand {
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: #fff;
+}
+
+.site-header nav {
+  display: flex;
+  gap: 8px;
+}
+
+.content {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+h1 {
+  margin-top: 0;
+}
+
+.intro {
+  max-width: 70ch;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.lesson-list {
+  list-style: none;
+  padding: 0;
+}
+
+.lesson-list li {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+}
+
+.lesson-list a {
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.lesson-list p {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+/* Neuron page */
+.neuron-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 800px) {
+  .neuron-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.diagram {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.diagram text {
+  fill: var(--ink);
+  font-family: inherit;
+}
+
+.diagram .weight-label {
+  font-size: 13px;
+  fill: var(--muted);
+}
+
+.diagram .node-label {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.diagram .input-name {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.diagram .sum-symbol {
+  font-size: 40px;
+}
+
+.diagram .output-label {
+  font-size: 16px;
+  font-weight: 700;
+  fill: var(--muted);
+}
+
+.diagram .output-label.fired {
+  fill: var(--gold);
+}
+
+.diagram .neuron-body {
+  transition: fill 0.15s;
+}
+
+.status {
+  margin: 8px 0 12px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #e2e8f0;
+  font-weight: 600;
+}
+
+.status.fired {
+  background: #fef08a;
+  color: #713f12;
+}
+
+.meter {
+  margin-bottom: 16px;
+}
+
+.meter-track {
+  position: relative;
+  height: 14px;
+  background: #e2e8f0;
+  border-radius: 7px;
+}
+
+.meter-total,
+.meter-threshold {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.meter-total {
+  top: -3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #64748b;
+  border: 2px solid #fff;
+  transition: left 0.1s;
+}
+
+.meter-total.fired {
+  background: #eab308;
+}
+
+.meter-threshold {
+  top: -6px;
+  width: 4px;
+  height: 26px;
+  background: var(--gold);
+  border-radius: 2px;
+}
+
+.meter-legend {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+.key {
+  display: inline-block;
+  vertical-align: middle;
+  margin: 0 4px 0 10px;
+}
+
+.total-key {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #64748b;
+}
+
+.threshold-key {
+  width: 4px;
+  height: 12px;
+  background: var(--gold);
+}
+
+.readout {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.readout caption {
+  text-align: left;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.readout th,
+.readout td {
+  text-align: left;
+  padding: 4px 8px;
+  border-bottom: 1px solid #e2e8f0;
+  font-weight: normal;
+}
+
+.readout .total-row th,
+.readout .total-row td {
+  font-weight: 700;
+}
+
+.controls fieldset {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  margin: 0 0 14px;
+  padding: 8px 12px 12px;
+}
+
+.controls legend {
+  font-weight: 600;
+  padding: 0 6px;
+}
+
+.slider {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr 3.2rem;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.slider output {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+button {
+  font: inherit;
+  padding: 6px 16px;
+  border: 1px solid var(--ink);
+  background: var(--panel);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #e2e8f0;
+}
+
+.try-this {
+  margin-top: 24px;
+  max-width: 70ch;
+  line-height: 1.5;
+}
+
+/* Activation lesson */
+.diagram .grid {
+  stroke: #e2e8f0;
+  stroke-width: 1;
+}
+
+.diagram .axis {
+  stroke: #64748b;
+  stroke-width: 1.5;
+}
+
+.diagram .tick {
+  font-size: 12px;
+  fill: var(--muted);
+}
+
+.diagram .axis-title {
+  font-size: 12px;
+  fill: var(--muted);
+}
+
+.swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.radio {
+  display: block;
+  padding: 4px 0;
+  cursor: pointer;
+}
+
+.blurb {
+  margin-top: 16px;
+  line-height: 1.5;
+}
+
+.blurb h2 {
+  margin: 0 0 4px;
+  font-size: 1.1rem;
+}
+
+.blurb code {
+  background: #e2e8f0;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* Softmax demo */
+.bars {
+  margin-bottom: 12px;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 6rem 1fr 4rem;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.bar-track {
+  height: 20px;
+  background: #e2e8f0;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  transition: width 0.1s;
+}
+
+.bar-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+ul.blurb {
+  padding-left: 20px;
+}
+
+/* Training lesson */
+.caption {
+  font-size: 0.9rem;
+  color: var(--muted);
+  line-height: 1.4;
+  margin: 8px 0;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.next-row {
+  background: #dbeafe;
+}
+
+.readout td.right {
+  color: #166534;
+  font-weight: 600;
+}
+
+.readout td.wrong {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.last-step {
+  margin-top: 16px;
+  line-height: 1.5;
+}
+
+.last-step h2 {
+  font-size: 1.1rem;
+  margin: 0 0 4px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.diagram .target-label {
+  font-size: 12px;
+  fill: var(--muted);
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 3px;
+}
+
+/* Network lesson */
+.diagram .halo {
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 4px;
+}
+
+.inputs-row {
+  display: flex;
+  gap: 24px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  margin: 12px 0;
+  padding: 4px 12px 8px;
+}
+
+.inputs-row legend {
+  font-weight: 600;
+  padding: 0 6px;
+}
+
+/* Character lesson */
+.panel-title {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+}
+
+.letter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+}
+
+.letter-card {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px;
+  text-align: center;
+  font-size: 0.8rem;
+}
+
+.letter-card.wrong-card {
+  border: 2px solid var(--negative);
+}
+
+.glyph {
+  width: 56px;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  display: block;
+  margin: 0 auto 4px;
+}
+
+.letter-name {
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.letter-line {
+  color: var(--muted);
+}
+
+.letter-result {
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.letter-result.right {
+  color: #166534;
+}
+
+.letter-result.wrong {
+  color: #b91c1c;
+}
+
+.select-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+select {
+  font: inherit;
+  padding: 4px 8px;
+  border: 1px solid var(--ink);
+  border-radius: 6px;
+  background: var(--panel);
+}
+
+.weight-map {
+  max-width: 300px;
+  margin: 0 0 8px;
+}
+
+.fan-in {
+  max-width: 440px;
+}
+
+.test-panel {
+  margin-top: 16px;
+}
+
+.test-panel h2 {
+  margin-top: 0;
+}
+
+.test-layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.pixel-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 40px);
+  gap: 3px;
+}
+
+.pixel-btn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid #94a3b8;
+  border-radius: 3px;
+  background: #fff;
+}
+
+.pixel-btn.on {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.pixel-btn:hover {
+  border-color: var(--accent);
+}
+
+.fan-in-box {
+  flex: 1 1 320px;
+  min-width: 280px;
+}
+
+/* Backpropagation lesson */
+.worked {
+  margin-top: 8px;
+  line-height: 1.5;
+}
+
+.worked ol {
+  padding-left: 22px;
+  margin: 0;
+}
+
+.worked li {
+  margin-bottom: 6px;
+}
+
+.progress-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 800px) {
+  .progress-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+input[type='number'] {
+  font: inherit;
+  width: 5rem;
+  padding: 4px 8px;
+  border: 1px solid var(--ink);
+  border-radius: 6px;
+}
+
+/* Overfitting lesson */
+.status.warning {
+  background: #ffedd5;
+  color: #7c2d12;
+}
+
+/* Slope explanation (lesson 7) */
+button.pressed {
+  background: var(--ink);
+  color: #fff;
+}
+
+.test-panel h4 {
+  margin: 18px 0 6px;
+  font-size: 1rem;
+}
+
+.slope-table {
+  margin-top: 8px;
+}
+
+.readout.data-table {
+  width: auto;
+  margin: 4px 0 8px 1.5rem;
+}
+
+.readout.data-table th,
+.readout.data-table td {
+  padding: 2px 14px;
+  text-align: center;
+  border-bottom: none;
+}
+
+.readout.data-table thead th {
+  font-weight: 700;
+  border-bottom: 2px solid var(--ink);
+}

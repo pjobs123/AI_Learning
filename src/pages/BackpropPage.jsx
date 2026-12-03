@@ -1,0 +1,381 @@
+import { useMemo, useState } from 'react'
+import BackpropDiagram from '../components/BackpropDiagram.jsx'
+import LossChart from '../components/LossChart.jsx'
+import Slider from '../components/Slider.jsx'
+import {
+  NEURON_KEYS,
+  XOR_TARGETS,
+  backward,
+  forward,
+  lossAndGradient,
+  randomNet,
+  roundedRight,
+  trainStep,
+} from '../lib/backprop.js'
+import { EXAMPLES } from '../lib/perceptron.js'
+
+const DEFAULT_SEED = 8
+const MAX_SEED = 99
+const MAX_STEPS = 10000
+
+const NEURON_NAMES = { h1: 'Hidden 1', h2: 'Hidden 2', out: 'Output' }
+const FIELDS = {
+  h1: [
+    ['w1', 'weight from x1'],
+    ['w2', 'weight from x2'],
+    ['b', 'bias'],
+  ],
+  h2: [
+    ['w1', 'weight from x1'],
+    ['w2', 'weight from x2'],
+    ['b', 'bias'],
+  ],
+  out: [
+    ['w1', 'weight from hidden 1'],
+    ['w2', 'weight from hidden 2'],
+    ['b', 'bias'],
+  ],
+}
+
+// Show 0 instead of -0.000 for tiny numbers.
+const fmt = (v, d = 3) => (Math.abs(v) < 5 * 10 ** (-d - 1) ? 0 : v).toFixed(d)
+
+export default function BackpropPage() {
+  const [seed, setSeed] = useState(DEFAULT_SEED)
+  const [path, setPath] = useState(() => [randomNet(DEFAULT_SEED)])
+  const [lr, setLr] = useState(5)
+  const [x, setX] = useState([1, 0])
+  const [mode, setMode] = useState('backward')
+
+  const net = path[path.length - 1]
+  const steps = path.length - 1
+  const losses = useMemo(() => path.map((n) => lossAndGradient(n).loss), [path])
+  const { loss, grad } = lossAndGradient(net)
+  const right = roundedRight(net)
+  const maxed = steps >= MAX_STEPS
+
+  const index = EXAMPLES.findIndex((e) => e[0] === x[0] && e[1] === x[1])
+  const target = XOR_TARGETS[index]
+  const one = backward(net, x, target)
+
+  const learned = right === 4 && loss < 0.02
+  const maybeStuck = !learned && steps >= 1500 && loss > 0.1
+
+  function train(n) {
+    const added = []
+    let cur = net
+    for (let i = 0; i < n && steps + added.length < MAX_STEPS; i++) {
+      cur = trainStep(cur, lr)
+      added.push(cur)
+    }
+    setPath([...path, ...added])
+  }
+
+  function startAt(value) {
+    const s = Math.max(1, Math.min(MAX_SEED, Math.round(value) || 1))
+    setSeed(s)
+    setPath([randomNet(s)])
+  }
+
+  const miss = one.o - target
+  const sigmoidSlopeOut = one.o * (1 - one.o)
+
+  return (
+    <article>
+      <h1>Backpropagation</h1>
+      <p className="intro">
+        In lesson 7 a single neuron learned by gradient descent. Its slope was easy to find
+        because its output was compared directly with the correct answer. In the network of
+        lesson 5 that is not true for the two hidden neurons. Nobody tells a hidden neuron
+        what its output should have been. Only the final output is compared with the answer.
+      </p>
+      <p className="intro">
+        <strong>Backpropagation</strong> solves this by working backward. It first finds the
+        slope at the output neuron. It then passes that blame back to each hidden neuron,
+        scaled by the weight that connects them, which is the chain rule from calculus. Once
+        every neuron has its blame, the slope of each weight is just the neuron's blame times
+        the input on that weight. After that, learning is the same as in lesson 7: move every
+        number a small step against its slope, and repeat. The network below is the XOR
+        network from lesson 5, but with sigmoid neurons so every number has a slope.
+      </p>
+
+      <div className="neuron-layout">
+        <section aria-label="Network" className="panel">
+          <BackpropDiagram net={net} x={x} one={one} mode={mode} />
+
+          <fieldset className="inputs-row">
+            <legend>Inputs to the network</legend>
+            {[0, 1].map((i) => (
+              <label key={i} className="radio">
+                <input
+                  type="checkbox"
+                  checked={x[i] === 1}
+                  onChange={(e) => setX(x.map((v, j) => (j === i ? (e.target.checked ? 1 : 0) : v)))}
+                />
+                x{i + 1} = {x[i]}
+              </label>
+            ))}
+          </fieldset>
+
+          <div className="worked">
+            <h2 className="panel-title">The backward pass for x1 = {x[0]}, x2 = {x[1]}</h2>
+            <ol>
+              <li>
+                <strong>Forward.</strong> Hidden 1 gives {fmt(one.h1)}, hidden 2 gives{' '}
+                {fmt(one.h2)}, and the output is <strong>{fmt(one.o)}</strong>. XOR should give{' '}
+                <strong>{target}</strong>, so the miss is {fmt(one.o)} − {target} = {fmt(miss)}.
+              </li>
+              <li>
+                <strong>Blame at the output.</strong> 2 × miss × output × (1 − output) = 2 ×{' '}
+                {fmt(miss)} × {fmt(sigmoidSlopeOut)} = <strong>{fmt(one.blame.out)}</strong>.
+                The last factor, output × (1 − output), is the slope of the sigmoid.
+              </li>
+              <li>
+                <strong>Pass it back to hidden 1.</strong> Output blame × the weight from hidden
+                1 to the output × hidden 1's sigmoid slope = {fmt(one.blame.out)} ×{' '}
+                {fmt(net.out.w1)} × {fmt(one.h1 * (1 - one.h1))} ={' '}
+                <strong>{fmt(one.blame.h1)}</strong>.
+              </li>
+              <li>
+                <strong>Pass it back to hidden 2.</strong> {fmt(one.blame.out)} ×{' '}
+                {fmt(net.out.w2)} × {fmt(one.h2 * (1 - one.h2))} ={' '}
+                <strong>{fmt(one.blame.h2)}</strong>.
+              </li>
+              <li>
+                <strong>Slope of each weight</strong> = its neuron's blame × the input on that
+                weight. Every number's slope for this example is in the table below.
+              </li>
+            </ol>
+          </div>
+        </section>
+
+        <section aria-label="Controls" className="panel controls">
+          <fieldset>
+            <legend>Show in the neurons</legend>
+            <label className="radio">
+              <input
+                type="radio"
+                name="bp-mode"
+                checked={mode === 'forward'}
+                onChange={() => setMode('forward')}
+              />
+              Forward: each neuron's output
+            </label>
+            <label className="radio">
+              <input
+                type="radio"
+                name="bp-mode"
+                checked={mode === 'backward'}
+                onChange={() => setMode('backward')}
+              />
+              Backward: each neuron's blame
+            </label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Starting point</legend>
+            <label className="select-row">
+              <span>Start #</span>
+              <input
+                type="number"
+                min={1}
+                max={MAX_SEED}
+                value={seed}
+                onChange={(e) => startAt(Number(e.target.value))}
+              />
+            </label>
+            <div className="button-row">
+              <button type="button" onClick={() => startAt(seed >= MAX_SEED ? 1 : seed + 1)}>
+                Next start
+              </button>
+              <button type="button" onClick={() => startAt(seed)}>
+                Reset
+              </button>
+            </div>
+            <p className="caption">
+              Each start number gives the same nine random numbers every time. The network
+              cannot start at all zeros, as it did before, because then both hidden neurons
+              would stay identical forever.
+            </p>
+          </fieldset>
+
+          <fieldset>
+            <legend>Learning rate</legend>
+            <Slider label="Rate" value={lr} min={0.5} max={10} step={0.5} color="#a16207" onChange={setLr} />
+          </fieldset>
+
+          <fieldset>
+            <legend>Train</legend>
+            <div className="button-row">
+              <button type="button" disabled={maxed} onClick={() => train(1)}>
+                Step
+              </button>
+              <button type="button" disabled={maxed} onClick={() => train(10)}>
+                Run 10
+              </button>
+              <button type="button" disabled={maxed} onClick={() => train(100)}>
+                Run 100
+              </button>
+              <button type="button" disabled={maxed} onClick={() => train(1000)}>
+                Run 1000
+              </button>
+            </div>
+            <div className="button-row">
+              <button type="button" disabled={path.length === 1} onClick={() => setPath(path.slice(0, -1))}>
+                Undo last step
+              </button>
+            </div>
+            <p className="caption">
+              Each step uses all four examples: it averages their slopes, then updates all
+              nine numbers.
+            </p>
+            {maxed && <p className="caption">Stopped at {MAX_STEPS} steps.</p>}
+          </fieldset>
+        </section>
+      </div>
+
+      <section className="panel test-panel" aria-label="Training progress">
+        <h2 className="panel-title">Training progress</h2>
+        <div
+          className={learned ? 'status fired' : 'status'}
+          role="status"
+          aria-live="polite"
+        >
+          Step {steps}: loss = {fmt(loss)}. {right} of 4 answers round to the right result.
+          {maybeStuck &&
+            ' The loss has stopped falling well short of zero. This start may be stuck in a flat or shallow spot. Try another start.'}
+        </div>
+
+        <div className="progress-grid">
+          <div>
+            <LossChart values={losses} />
+            <p className="caption">The loss after each step.</p>
+          </div>
+          <div>
+            <table className="readout">
+              <caption>XOR, as the network answers it now</caption>
+              <thead>
+                <tr>
+                  <th scope="col">x1</th>
+                  <th scope="col">x2</th>
+                  <th scope="col">Hidden 1</th>
+                  <th scope="col">Hidden 2</th>
+                  <th scope="col">Output</th>
+                  <th scope="col">Should be</th>
+                  <th scope="col">Result</th>
+                </tr>
+              </thead>
+              <tbody>
+                {EXAMPLES.map((e, i) => {
+                  const f = forward(net, e)
+                  const ok = (f.o >= 0.5 ? 1 : 0) === XOR_TARGETS[i]
+                  const current = i === index
+                  return (
+                    <tr key={i} className={current ? 'next-row' : undefined}>
+                      <td>{e[0]}</td>
+                      <td>{e[1]}</td>
+                      <td>{fmt(f.h1, 2)}</td>
+                      <td>{fmt(f.h2, 2)}</td>
+                      <td>{fmt(f.o, 2)}</td>
+                      <td>{XOR_TARGETS[i]}</td>
+                      <td className={ok ? 'right' : 'wrong'}>{ok ? '✓ right' : '✗ wrong'}</td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+            <p className="caption">The highlighted row is the input chosen above the diagram.</p>
+          </div>
+        </div>
+
+        <table className="readout">
+          <caption>All nine numbers and the next update</caption>
+          <thead>
+            <tr>
+              <th scope="col">Number</th>
+              <th scope="col">Value</th>
+              <th scope="col">Slope from the example above</th>
+              <th scope="col">Slope averaged over all four</th>
+              <th scope="col">Change = −rate × average</th>
+            </tr>
+          </thead>
+          <tbody>
+            {NEURON_KEYS.flatMap((k) =>
+              FIELDS[k].map(([f, name]) => (
+                <tr key={`${k}-${f}`}>
+                  <th scope="row">
+                    {NEURON_NAMES[k]}, {name}
+                  </th>
+                  <td>{fmt(net[k][f], 2)}</td>
+                  <td>{fmt(one.grad[k][f], 4)}</td>
+                  <td>{fmt(grad[k][f], 4)}</td>
+                  <td>{fmt(-lr * grad[k][f], 4)}</td>
+                </tr>
+              )),
+            )}
+          </tbody>
+        </table>
+      </section>
+
+      <section className="try-this">
+        <h2>Try this</h2>
+        <ul>
+          <li>
+            Start #8 is already loaded. Press “Run 100” a few times and watch the loss and
+            the Output column. In my test, all four answers are right after about 110
+            steps, and the loss is under 0.02 after about 170. Hidden 1 and hidden 2 are
+            not told what to do, yet they end up giving the output neuron two useful
+            signals.
+          </li>
+          <li>
+            Before training, choose “Backward” and click the checkboxes to try each input.
+            Look at the three blame numbers. The hidden blame is always the output blame
+            multiplied by something, so a hidden neuron whose weight to the output is near 0
+            gets almost no blame, and does almost no learning.
+          </li>
+          <li>
+            Try Next start several times, and train each for 1000 steps. In my test, 84 of
+            the 99 starts had learned XOR by step 1000. Some of the others are only slow.
+            A few do not learn at all. Start #3 stays at 3 of 4 right with a loss of about
+            0.17, and starts #15 and #19 stay at 2 of 4 with a loss of about 0.13. They
+            were still there after 8,000 steps. Gradient descent only goes downhill, so it
+            can settle in a dip that is not the lowest point.
+          </li>
+          <li>
+            On start #8, compare a low rate of 0.5 with a high rate of 10. Both learn XOR.
+            In my test, all four answers were right after about 1,100 steps at 0.5 and
+            after about 60 steps at 10.
+          </li>
+        </ul>
+
+        <h2>Why this worked for XOR</h2>
+        <p>
+          In lesson 5 you set the nine numbers by hand. Here the computer found a different
+          set that also solves XOR, using only the four examples and the slopes. The
+          hidden neurons discovered a useful way to re-describe the inputs. Look at the
+          Hidden 1 and Hidden 2 columns in the table. The four inputs that XOR cannot
+          separate with one line come out as hidden values that the output neuron can
+          separate.
+        </p>
+
+        <h2>Where this shows up in the GPT-2 run</h2>
+        <p>
+          In <code>Dist_Train.py</code>, <code>loss.backward()</code> is this backward pass.
+          It starts at the loss and works back through all 12 layers of the model, using the
+          chain rule at each step, until all 124 million weights have a slope. Each
+          operation in PyTorch knows its own local slope, as explained earlier, so
+          backpropagation is that same bookkeeping run in reverse. Then{' '}
+          <code>optimizer.step()</code> moves every weight against its slope.
+        </p>
+
+        <h2>What comes next</h2>
+        <p>
+          This network has one output. To tell several things apart, such as ten letters, the
+          network needs one output neuron per class and softmax to turn their scores into
+          probabilities. After that, a question that matters for any real network is
+          whether it works on examples it was never trained on.
+        </p>
+      </section>
+    </article>
+  )
+}

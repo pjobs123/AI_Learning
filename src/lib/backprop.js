@@ -1,5 +1,5 @@
 import { EXAMPLES } from './perceptron.js'
-import { sigmoid } from './gradient.js'
+import { sigmoid } from './activations.js'
 
 // The network of lesson 5, but with sigmoid neurons so it has slopes to follow:
 //   inputs x1, x2  ->  hidden 1, hidden 2  ->  output
@@ -38,7 +38,7 @@ export function forward(net, x) {
   return { h1, h2, o: sigmoid(zo) }
 }
 
-// The backward pass for one example. "blame" (delta) is the slope of the loss with
+// The backward pass for one example. The "error signal" (delta) is the slope of the loss with
 // respect to a neuron's total, found by starting at the output and passing it back.
 export function backward(net, x, target) {
   const { h1, h2, o } = forward(net, x)
@@ -47,7 +47,7 @@ export function backward(net, x, target) {
 
   // Output neuron: loss -> output -> total
   const dOut = 2 * miss * o * (1 - o)
-  // Hidden neurons: the output's blame, passed back through the connecting weight,
+  // Hidden neurons: the output's error signal, passed back through the connecting weight,
   // then through that neuron's own sigmoid.
   const dH1 = dOut * net.out.w1 * h1 * (1 - h1)
   const dH2 = dOut * net.out.w2 * h2 * (1 - h2)
@@ -57,7 +57,7 @@ export function backward(net, x, target) {
     h2,
     o,
     loss,
-    blame: { out: dOut, h1: dH1, h2: dH2 },
+    delta: { out: dOut, h1: dH1, h2: dH2 },
     grad: {
       out: { w1: dOut * h1, w2: dOut * h2, b: dOut },
       h1: { w1: dH1 * x[0], w2: dH1 * x[1], b: dH1 },

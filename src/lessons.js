@@ -38,21 +38,27 @@ export const lessons = [
       'One neuron with 35 inputs learns to pick out a letter drawn on a 5 by 7 grid.',
   },
   {
-    path: '/gradient',
-    title: '7. Gradient Descent',
+    path: '/steps',
+    title: '7. Taking Steps: Gradient Descent and AdamW',
     summary:
-      'Learning as walking downhill: a loss, its slope, and a learning rate, first with one weight and then with a smooth neuron.',
+      'How far to move each weight: plain gradient descent, and the AdamW method used to train GPT-2.',
   },
   {
     path: '/backprop',
     title: '8. Backpropagation',
     summary:
-      'Train the XOR network from lesson 5 by passing the blame backward from the output to the hidden neurons.',
+      'Train the XOR network from lesson 5 by passing an error signal backward from the output to the hidden neurons.',
   },
   {
     path: '/overfitting',
     title: '9. Overfitting',
     summary:
       'Watch a network fit its training points too closely and get worse on new ones, and try the remedies.',
+  },
+  {
+    path: '/vectors',
+    title: '10. Embeddings and Vector Search',
+    summary:
+      'Sentences as lists of numbers: search by meaning instead of keywords, the idea behind vector databases.',
   },
 ]

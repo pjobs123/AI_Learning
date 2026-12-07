@@ -8,6 +8,8 @@ export function softmax(scores) {
   return exps.map((e) => e / sum)
 }
 
+export const sigmoid = (x) => 1 / (1 + Math.exp(-x))
+
 // Activation functions: they turn the neuron's weighted total into its output.
 export const activations = [
   {
@@ -22,8 +24,9 @@ export const activations = [
   {
     key: 'sigmoid',
     name: 'Sigmoid',
+    link: 'https://en.wikipedia.org/wiki/Sigmoid_function',
     color: '#2563eb',
-    fn: (x) => 1 / (1 + Math.exp(-x)),
+    fn: sigmoid,
     formula: 'output = 1 / (1 + e^(−x))',
     blurb:
       'A smooth version of the step. Output slides between 0 and 1, so it can be read as a confidence. It flattens out at both ends, which makes learning slow when the input is far from 0.',
@@ -41,6 +44,7 @@ export const activations = [
     key: 'relu',
     name: 'ReLU',
     fullName: 'Rectified Linear Unit',
+    link: 'https://en.wikipedia.org/wiki/Rectified_linear_unit',
     color: '#16a34a',
     fn: (x) => Math.max(0, x),
     formula: 'output = max(0, x)',

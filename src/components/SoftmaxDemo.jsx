@@ -21,7 +21,16 @@ export default function SoftmaxDemo() {
     <section aria-labelledby="softmax-heading">
       <h2 id="softmax-heading">Softmax: choosing one answer out of many</h2>
       <p className="intro">
-        The functions above take one number and return one number. <strong>Softmax</strong>{' '}
+        The functions above take one number and return one number.{' '}
+        <strong>
+          <a
+            href="https://en.wikipedia.org/wiki/Softmax_function"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Softmax
+          </a>
+        </strong>{' '}
         is different. It takes a whole list of scores, one for each possible answer, and
         turns them into probabilities that add up to exactly 1 (100%). It is used in the
         last layer of a network that must pick one class out of many, such as telling
@@ -36,10 +45,16 @@ export default function SoftmaxDemo() {
         picture is a sneaker, a sandal or an ankle boot.
       </p>
       <p className="intro">
-        For each score, softmax computes <code>e^score</code>, which makes every value
-        positive and makes bigger scores count much more. It then divides each result by
-        the sum of all of them. The formula is{' '}
-        <code>probability = e^score / (sum of e^score for all classes)</code>. Because
+        For each score, softmax computes{' '}
+        <code>
+          e<sup>score</sup>
+        </code>
+        , which makes every value positive and makes bigger scores count much more. It then
+        divides each result by the sum of all of them. The formula is{' '}
+        <code>
+          probability = e<sup>score</sup> / (sum of e<sup>score</sup> for all classes)
+        </code>
+        . Because
         the probabilities share one total of 100%, raising one score lowers the others.
       </p>
 
@@ -71,7 +86,9 @@ export default function SoftmaxDemo() {
               <tr>
                 <th scope="col">Class</th>
                 <th scope="col">Score</th>
-                <th scope="col">e^score</th>
+                <th scope="col">
+                  e<sup>score</sup>
+                </th>
                 <th scope="col">Probability</th>
               </tr>
             </thead>

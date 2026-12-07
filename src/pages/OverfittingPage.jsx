@@ -82,7 +82,11 @@ export default function OverfittingPage() {
 
   return (
     <article>
-      <h1>Overfitting</h1>
+      <h1>
+        <a href="https://en.wikipedia.org/wiki/Overfitting" target="_blank" rel="noopener noreferrer">
+          Overfitting
+        </a>
+      </h1>
       <p className="intro">
         A network learns from its training examples, but what matters is how well it does on
         examples it has never seen. <strong>Overfitting</strong> is when it learns the

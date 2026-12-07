@@ -82,26 +82,47 @@ export default function BackpropPage() {
 
   return (
     <article>
-      <h1>Backpropagation</h1>
+      <h1>
+        <a href="https://en.wikipedia.org/wiki/Backpropagation" target="_blank" rel="noopener noreferrer">
+          Backpropagation
+        </a>
+      </h1>
       <p className="intro">
-        In lesson 7 a single neuron learned by gradient descent. Its slope was easy to find
-        because its output was compared directly with the correct answer. In the network of
-        lesson 5 that is not true for the two hidden neurons. Nobody tells a hidden neuron
+        Lesson 7 showed how training moves each weight once it knows that weight's slope.
+        This lesson shows how the slopes are found in a network. For the output neuron it is
+        fairly direct, because its output is compared with the correct answer. For the two
+        hidden neurons in the network of lesson 5 it is not. Nobody tells a hidden neuron
         what its output should have been. Only the final output is compared with the answer.
       </p>
       <p className="intro">
-        <strong>Backpropagation</strong> solves this by working backward. It first finds the
-        slope at the output neuron. It then passes that blame back to each hidden neuron,
-        scaled by the weight that connects them, which is the chain rule from calculus. Once
-        every neuron has its blame, the slope of each weight is just the neuron's blame times
-        the input on that weight. After that, learning is the same as in lesson 7: move every
-        number a small step against its slope, and repeat. The network below is the XOR
-        network from lesson 5, but with sigmoid neurons so every number has a slope.
+        <strong>Backpropagation</strong> solves this by working backward. The loss is the
+        squared miss between the output and the correct answer, averaged over the four
+        examples. Each neuron gets an <strong>error signal</strong>, written δ (delta). It
+        is the slope of the loss with respect to that neuron's total. A positive error signal
+        means the neuron's total should go down, and a negative one means it should go up.
+        This is not the same as the error in lesson 4, which was the target minus the output
+        and so had the opposite sign. Backpropagation first finds the error signal of the
+        output neuron, using two simple rules: the slope of a squared miss is 2 × the miss,
+        and the slope of a sigmoid is output × (1 − output). It then passes that error signal
+        back to each hidden neuron, scaled by the weight that connects them, which is the
+        chain rule from calculus. Once every neuron has its error signal, the slope of each
+        weight is just the neuron's error signal times the input on that weight. Then every number takes a step as in lesson 7. To keep it simple, this page
+        uses plain gradient descent,{' '}
+        <code>
+          w<sub>n+1</sub> = w<sub>n</sub> − rate × slope
+        </code>
+        , and repeats. The
+        network below is the XOR network from lesson 5, but with sigmoid neurons so every
+        number has a slope.
       </p>
 
       <div className="neuron-layout">
         <section aria-label="Network" className="panel">
           <BackpropDiagram net={net} x={x} one={one} mode={mode} />
+          <p className="caption">
+            The output is a number between 0 and 1. An output of 0.5 or more counts as 1, and
+            below 0.5 counts as 0.
+          </p>
 
           <fieldset className="inputs-row">
             <legend>Inputs to the network</legend>
@@ -126,23 +147,26 @@ export default function BackpropPage() {
                 <strong>{target}</strong>, so the miss is {fmt(one.o)} − {target} = {fmt(miss)}.
               </li>
               <li>
-                <strong>Blame at the output.</strong> 2 × miss × output × (1 − output) = 2 ×{' '}
-                {fmt(miss)} × {fmt(sigmoidSlopeOut)} = <strong>{fmt(one.blame.out)}</strong>.
+                <strong>Error signal at the output.</strong> δ<sub>output</sub> = 2 × miss ×
+                output × (1 − output) = 2 ×{' '}
+                {fmt(miss)} × {fmt(sigmoidSlopeOut)} = <strong>{fmt(one.delta.out)}</strong>.
                 The last factor, output × (1 − output), is the slope of the sigmoid.
               </li>
               <li>
-                <strong>Pass it back to hidden 1.</strong> Output blame × the weight from hidden
-                1 to the output × hidden 1's sigmoid slope = {fmt(one.blame.out)} ×{' '}
+                <strong>Pass it back to hidden 1.</strong> δ<sub>hidden 1</sub> = δ
+                <sub>output</sub> × the weight from hidden 1 to the output × hidden 1's sigmoid
+                slope = {fmt(one.delta.out)} ×{' '}
                 {fmt(net.out.w1)} × {fmt(one.h1 * (1 - one.h1))} ={' '}
-                <strong>{fmt(one.blame.h1)}</strong>.
+                <strong>{fmt(one.delta.h1)}</strong>.
               </li>
               <li>
-                <strong>Pass it back to hidden 2.</strong> {fmt(one.blame.out)} ×{' '}
+                <strong>Pass it back to hidden 2.</strong> δ<sub>hidden 2</sub> ={' '}
+                {fmt(one.delta.out)} ×{' '}
                 {fmt(net.out.w2)} × {fmt(one.h2 * (1 - one.h2))} ={' '}
-                <strong>{fmt(one.blame.h2)}</strong>.
+                <strong>{fmt(one.delta.h2)}</strong>.
               </li>
               <li>
-                <strong>Slope of each weight</strong> = its neuron's blame × the input on that
+                <strong>Slope of each weight</strong> = its neuron's error signal × the input on that
                 weight. Every number's slope for this example is in the table below.
               </li>
             </ol>
@@ -168,7 +192,7 @@ export default function BackpropPage() {
                 checked={mode === 'backward'}
                 onChange={() => setMode('backward')}
               />
-              Backward: each neuron's blame
+              Backward: each neuron's error signal (δ)
             </label>
           </fieldset>
 
@@ -284,7 +308,10 @@ export default function BackpropPage() {
                 })}
               </tbody>
             </table>
-            <p className="caption">The highlighted row is the input chosen above the diagram.</p>
+            <p className="caption">
+              The output is a number between 0 and 1. An output of 0.5 or more counts as 1, and
+              below 0.5 counts as 0. The highlighted row is the input chosen above the diagram.
+            </p>
           </div>
         </div>
 
@@ -329,9 +356,9 @@ export default function BackpropPage() {
           </li>
           <li>
             Before training, choose “Backward” and click the checkboxes to try each input.
-            Look at the three blame numbers. The hidden blame is always the output blame
-            multiplied by something, so a hidden neuron whose weight to the output is near 0
-            gets almost no blame, and does almost no learning.
+            Look at the three error signals. A hidden neuron's error signal is always the
+            output's error signal multiplied by something, so a hidden neuron whose weight to
+            the output is near 0 gets almost no error signal, and does almost no learning.
           </li>
           <li>
             Try Next start several times, and train each for 1000 steps. In my test, 84 of

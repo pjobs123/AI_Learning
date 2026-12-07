@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import ActivationPlot from '../components/ActivationPlot.jsx'
+import Formula from '../components/Formula.jsx'
 import Slider from '../components/Slider.jsx'
 import SoftmaxDemo from '../components/SoftmaxDemo.jsx'
 import { activations } from '../lib/activations.js'
@@ -36,7 +37,24 @@ export default function ActivationPage() {
             activation function
           </a>
         </strong>{' '}
-        that decides the neuron's output. Pick a function, drag the input, and see how the output responds.
+        that decides the neuron's output. This page compares four common ones: step,{' '}
+        <a
+          href="https://en.wikipedia.org/wiki/Sigmoid_function"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          sigmoid
+        </a>
+        , tanh and{' '}
+        <a
+          href="https://en.wikipedia.org/wiki/Rectified_linear_unit"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          ReLU
+        </a>{' '}
+        (Rectified Linear Unit). Pick a function, drag the input, and see how the output
+        responds.
       </p>
 
       <div className="neuron-layout">
@@ -59,9 +77,17 @@ export default function ActivationPage() {
                 <tr key={a.key} className={a.key === selectedKey ? 'total-row' : undefined}>
                   <th scope="row">
                     <span className="swatch" style={{ background: a.color }} aria-hidden="true" />
-                    {a.name}
+                    {a.link ? (
+                      <a href={a.link} target="_blank" rel="noopener noreferrer">
+                        {a.name}
+                      </a>
+                    ) : (
+                      a.name
+                    )}
                   </th>
-                  <td>{a.formula}</td>
+                  <td>
+                    <Formula text={a.formula} />
+                  </td>
                   <td>{a.fn(x + bias).toFixed(3)}</td>
                 </tr>
               ))}
@@ -115,9 +141,19 @@ export default function ActivationPage() {
           </button>
 
           <div className="blurb">
-            <h2>{selected.name}</h2>
+            <h2>
+              {selected.link ? (
+                <a href={selected.link} target="_blank" rel="noopener noreferrer">
+                  {selected.name}
+                </a>
+              ) : (
+                selected.name
+              )}
+            </h2>
             <p>
-              <code>{selected.formula}</code>
+              <code>
+                <Formula text={selected.formula} />
+              </code>
             </p>
             <p>{selected.blurb}</p>
           </div>
@@ -158,8 +194,24 @@ export default function ActivationPage() {
           There is no formula that gives the best activation function for a problem. It is
           a design choice, and people settle it by trying candidates and comparing how well
           each one performs on data the network was not trained on. Today's popular
-          functions were found this way. ReLU became the default after experiments showed
-          it trained deep networks faster and more reliably than sigmoid.
+          functions were found this way.{' '}
+          <a
+            href="https://en.wikipedia.org/wiki/Rectified_linear_unit"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            ReLU
+          </a>{' '}
+          became the default after experiments showed it trained deep networks faster and
+          more reliably than{' '}
+          <a
+            href="https://en.wikipedia.org/wiki/Sigmoid_function"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            sigmoid
+          </a>
+          .
         </p>
         <p>The choice is not blind guessing, though. Some things narrow it down first:</p>
         <ul>

@@ -646,34 +646,46 @@ input[type='number'] {
   color: #7c2d12;
 }
 
-/* Slope explanation (lesson 7) */
+/* Taking steps lesson (lesson 7) */
+.status-line {
+  margin: 2px 0;
+  font-weight: normal;
+}
+
+.step-tables .readout {
+  margin-top: 12px;
+}
+
+/* Keep superscripts from pushing lines apart */
+sup {
+  line-height: 0;
+}
+
+/* Vector search lesson (lesson 10) */
 button.pressed {
   background: var(--ink);
   color: #fff;
 }
 
-.test-panel h4 {
-  margin: 18px 0 6px;
-  font-size: 1rem;
+.vector-map {
+  max-width: 460px;
+  margin: 0 auto;
 }
 
-.slope-table {
-  margin-top: 8px;
+.query-input {
+  font: inherit;
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--ink);
+  border-radius: 6px;
 }
 
-.readout.data-table {
-  width: auto;
-  margin: 4px 0 8px 1.5rem;
-}
-
-.readout.data-table th,
-.readout.data-table td {
-  padding: 2px 14px;
-  text-align: center;
-  border-bottom: none;
-}
-
-.readout.data-table thead th {
-  font-weight: 700;
-  border-bottom: 2px solid var(--ink);
+.prompt-box {
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 12px 14px;
+  border-radius: 6px;
+  white-space: pre-wrap;
+  font-size: 0.9rem;
+  line-height: 1.5;
 }

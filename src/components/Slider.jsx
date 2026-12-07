@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-export default function Slider({ label, value, min, max, step, onChange, color }) {
+export default function Slider({ label, value, min, max, step, onChange, color, digits = 2 }) {
   const id = useId()
   return (
     <div className="slider">
@@ -15,7 +15,7 @@ export default function Slider({ label, value, min, max, step, onChange, color }
         style={color ? { accentColor: color } : undefined}
         onChange={(e) => onChange(Number(e.target.value))}
       />
-      <output htmlFor={id}>{value.toFixed(2)}</output>
+      <output htmlFor={id}>{value.toFixed(digits)}</output>
     </div>
   )
 }

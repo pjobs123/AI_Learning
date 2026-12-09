@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import FitPlot from '../components/FitPlot.jsx'
+import NumberBox from '../components/NumberBox.jsx'
 import TrainTestChart, { TEST_COLOR, TRAIN_COLOR } from '../components/TrainTestChart.jsx'
 import { initNet, makeData, mse, train } from '../lib/overfit.js'
 
@@ -206,15 +207,11 @@ export default function OverfittingPage() {
             </label>
             <label className="select-row">
               <span>Data set #</span>
-              <input
-                type="number"
+              <NumberBox
+                value={settings.seed}
                 min={1}
                 max={MAX_SEED}
-                value={settings.seed}
-                onChange={(e) => {
-                  const s = Math.max(1, Math.min(MAX_SEED, Math.round(Number(e.target.value)) || 1))
-                  change({ seed: s })
-                }}
+                onChange={(s) => change({ seed: s })}
               />
             </label>
             <p className="caption">
@@ -309,12 +306,14 @@ export default function OverfittingPage() {
 
         <h2>Where this showed up in the GPT-2 run</h2>
         <p>
-          The smoke test trained on only 2,500 rows. Over the last three epochs its training
-          loss fell from 7.39 to 6.85 to 6.69, while its validation loss went 7.87, 7.85, 7.93.
+          The quick smoke test of the GPT-2 script trained on only 5 batches per epoch, 20,480
+          tokens, and saw the same small sample every epoch. Over its last three epochs the
+          training loss fell from 7.39 to 6.85 to 6.69, while the validation loss went 7.87,
+          7.85, 7.93.
           Validation loss had started to rise, which was overfitting beginning. In the full run,
           with far more data, validation loss fell every epoch, from 3.80 to 3.41. The{' '}
-          <code>weight_decay=0.1</code> setting in its AdamW optimizer is the same weight decay
-          used on this page.
+          <code>weight_decay=0.1</code> setting in its AdamW optimizer is the same idea as the
+          weight decay on this page, with a different value.
         </p>
       </section>
     </article>

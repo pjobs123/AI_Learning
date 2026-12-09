@@ -1,0 +1,13 @@
+// Settings for hosting this site on AWS Amplify.
+// The site is static: Amplify runs the build below and serves the files in dist.
+{
+  "name": "ai-learning",
+  "deploy": {
+    "install": "npm ci",
+    "build": "npm run build",
+    "output_directory": "dist"
+  },
+  // React Router handles pages such as /tokens in the browser, so any address that is
+  // not a real file gets index.html. Without this, reloading a lesson gives a 404.
+  "spa_fallback": "/index.html"
+}

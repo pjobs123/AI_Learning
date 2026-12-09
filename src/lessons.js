@@ -61,4 +61,34 @@ export const lessons = [
     summary:
       'Sentences as lists of numbers: search by meaning instead of keywords, the idea behind vector databases.',
   },
+  {
+    path: '/tokens',
+    title: '11. Tokens',
+    summary:
+      'How text becomes numbers: build a tokenizer step by step with byte-pair encoding, the method GPT-2 uses.',
+  },
+  {
+    path: '/next-token',
+    title: '12. Predicting the Next Token',
+    summary:
+      'A counting model predicts the next character, writes text with a temperature setting, and is scored with cross-entropy.',
+  },
+  {
+    path: '/attention',
+    title: '13. Attention',
+    summary:
+      'Queries, keys and values: how each word decides which earlier words matter to it.',
+  },
+  {
+    path: '/transformer',
+    title: '14. The Transformer Block',
+    summary:
+      'Token and position vectors, attention, feed-forward networks and residual connections, stacked into GPT-2.',
+  },
+  {
+    path: '/gpt2',
+    title: '15. GPT-2, End to End',
+    summary:
+      'The GPT-2 training script step by step, with each part linked to the lesson that explains it.',
+  },
 ]

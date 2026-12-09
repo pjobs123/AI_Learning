@@ -115,7 +115,7 @@ export default function NetworkDiagram({ net, x, result }) {
       <Neuron pos={OUT} name="Output" value={result.out} bias={net.out.b} />
 
       <text x={W - 10} y={H - 12} textAnchor="end" className="weight-label">
-        yellow = fires (1), grey = quiet (0)
+        yellow = fires (1), gray = quiet (0)
       </text>
     </svg>
   )

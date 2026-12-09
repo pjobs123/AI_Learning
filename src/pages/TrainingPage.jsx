@@ -80,8 +80,8 @@ export default function TrainingPage() {
         wrong about some of the examples. Training shows it one example at a time. If its
         answer is wrong, each weight is nudged by{' '}
         <code>{LEARNING_RATE} × error × input</code>, where the error is the target minus
-        the neuron's output. If the answer is right, the error is 0, so the weight is
-        multiplied by 0 and nothing changes.
+        the neuron's output. If the answer is right, the error is 0, so the nudge is 0
+        and nothing changes.
       </p>
       <p className="intro">
         <strong>Note on the bias:</strong> the bias works like a weight on an extra input
@@ -288,8 +288,8 @@ export default function TrainingPage() {
         </p>
         <h2>How this differs from the GPT-2 training</h2>
         <p>
-          This neuron uses a step output, which has no slope, so it cannot use gradients. It
-          learns with the simple rule above, called the{' '}
+          This neuron uses a step output, which has no usable slope, so it cannot use
+          gradients. It learns with the simple rule above, called the{' '}
           <strong>
             <a
               href="https://en.wikipedia.org/wiki/Perceptron"
@@ -299,10 +299,9 @@ export default function TrainingPage() {
               perceptron rule
             </a>
           </strong>
-          .
-          Large networks use smooth activation functions and follow the gradient, as in the
-          GPT-2 run, but the idea is the same: look at an example, measure the error, and
-          nudge the weights to reduce it.
+          . Large networks use activation functions that have a usable slope, such as
+          sigmoid or ReLU, and follow the gradient, as in the GPT-2 run. The idea is the
+          same: look at an example, measure the error, and nudge the weights to reduce it.
         </p>
       </section>
     </article>

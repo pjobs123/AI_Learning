@@ -25,6 +25,10 @@ const Y_TICKS = [-1, 0, 1, 2, 3, 4]
 export default function ActivationPlot({ activations, selectedKey, x, bias }) {
   const selected = activations.find((a) => a.key === selectedKey)
   const out = selected.fn(x + bias)
+  // ReLU with a positive bias can go above the top of the graph. Then the dot is drawn
+  // just inside the top edge, hollow, with its real value written beside it.
+  const offTop = out > Y_MAX - 0.15
+  const yMark = offTop ? Y_MAX - 0.15 : out
   const label = `Graph of activation functions. ${selected.name} is selected. At input ${x.toFixed(
     2,
   )} with bias ${bias.toFixed(2)}, its output is ${out.toFixed(2)}.`
@@ -89,21 +93,35 @@ export default function ActivationPlot({ activations, selectedKey, x, bias }) {
           x1={px(x)}
           y1={py(0)}
           x2={px(x)}
-          y2={py(out)}
+          y2={py(yMark)}
           stroke={selected.color}
           strokeDasharray="5 4"
           strokeWidth="2"
         />
-        <line
-          x1={M.left}
-          y1={py(out)}
-          x2={px(x)}
-          y2={py(out)}
-          stroke={selected.color}
-          strokeDasharray="5 4"
-          strokeWidth="2"
+        {!offTop && (
+          <line
+            x1={M.left}
+            y1={py(out)}
+            x2={px(x)}
+            y2={py(out)}
+            stroke={selected.color}
+            strokeDasharray="5 4"
+            strokeWidth="2"
+          />
+        )}
+        <circle
+          cx={px(x)}
+          cy={py(yMark)}
+          r="8"
+          fill={offTop ? '#fff' : selected.color}
+          stroke={offTop ? selected.color : '#fff'}
+          strokeWidth="3"
         />
-        <circle cx={px(x)} cy={py(out)} r="8" fill={selected.color} stroke="#fff" strokeWidth="3" />
+        {offTop && (
+          <text x={px(x) - 14} y={py(yMark) + 5} textAnchor="end" className="tick">
+            {out.toFixed(2)}, off the top ↑
+          </text>
+        )}
       </g>
     </svg>
   )

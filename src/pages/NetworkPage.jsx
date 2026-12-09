@@ -178,8 +178,9 @@ export default function NetworkPage() {
           Nine numbers were already hard to find by hand, and real networks have millions.
           They are usually found by training: measure the error and nudge the weights.
           Neurons that use step outputs cannot be trained this way in complex networks,
-          because a step has no slope to follow. In order for a large network to be
-          trained, its neurons must use smooth activation functions like those in lesson 2.
+          because a step is flat everywhere except at the jump, so it has no slope to follow.
+          In order for a large network to be trained, its neurons must use activation
+          functions that have a usable slope, such as sigmoid, tanh or ReLU from lesson 2.
           That way, you can measure the error and nudge the weights, including the weights
           in the hidden layers.
         </p>

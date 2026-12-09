@@ -345,7 +345,7 @@ export default function CharacterPage() {
         <p>
           To recognize two letters you would use two neurons, each with its own 35 weights,
           one trained to detect each letter. For all ten you would use ten neurons. This is
-          how the{' '}
+          how a network learns the{' '}
           <a
             href="https://en.wikipedia.org/wiki/Fashion-MNIST"
             target="_blank"
@@ -353,9 +353,9 @@ export default function CharacterPage() {
           >
             FashionMNIST
           </a>{' '}
-          pictures from the start of this project work: each picture is
-          28 × 28 = 784 pixels, so a neuron looking at one has 784 weights, and the network
-          has one output neuron for each of the ten classes. Choosing the strongest one is
+          pictures, a standard set of small gray pictures of clothing in ten classes. Each
+          picture is 28 × 28 = 784 pixels, so a neuron looking at one has 784 weights, and
+          the network has one output neuron for each of the ten classes. Choosing the strongest one is
           what softmax from lesson 2 is for.
         </p>
       </section>

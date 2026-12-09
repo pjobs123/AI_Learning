@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import BackpropDiagram from '../components/BackpropDiagram.jsx'
 import LossChart from '../components/LossChart.jsx'
+import NumberBox from '../components/NumberBox.jsx'
 import Slider from '../components/Slider.jsx'
 import {
   NEURON_KEYS,
@@ -200,13 +201,7 @@ export default function BackpropPage() {
             <legend>Starting point</legend>
             <label className="select-row">
               <span>Start #</span>
-              <input
-                type="number"
-                min={1}
-                max={MAX_SEED}
-                value={seed}
-                onChange={(e) => startAt(Number(e.target.value))}
-              />
+              <NumberBox value={seed} min={1} max={MAX_SEED} onChange={startAt} />
             </label>
             <div className="button-row">
               <button type="button" onClick={() => startAt(seed >= MAX_SEED ? 1 : seed + 1)}>
@@ -389,18 +384,19 @@ export default function BackpropPage() {
         <p>
           In <code>Dist_Train.py</code>, <code>loss.backward()</code> is this backward pass.
           It starts at the loss and works back through all 12 layers of the model, using the
-          chain rule at each step, until all 124 million weights have a slope. Each
-          operation in PyTorch knows its own local slope, as explained earlier, so
-          backpropagation is that same bookkeeping run in reverse. Then{' '}
+          chain rule at each step, until all 124 million weights have a slope. PyTorch
+          records every operation as the loss is worked out, such as each multiply, add and
+          activation function, and each one comes with its own slope rule like the two above.
+          Backpropagation runs back through that record, multiplying the slopes. Then{' '}
           <code>optimizer.step()</code> moves every weight against its slope.
         </p>
 
         <h2>What comes next</h2>
         <p>
-          This network has one output. To tell several things apart, such as ten letters, the
-          network needs one output neuron per class and softmax to turn their scores into
-          probabilities. After that, a question that matters for any real network is
-          whether it works on examples it was never trained on.
+          This network has one output. To tell several things apart, such as ten letters, a
+          network needs one output neuron per class, with softmax (lesson 2) turning their
+          scores into probabilities. A question that matters for any real network is whether
+          it works on examples it was never trained on. That is the next lesson.
         </p>
       </section>
     </article>

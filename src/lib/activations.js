@@ -19,7 +19,7 @@ export const activations = [
     fn: (x) => (x >= 0 ? 1 : 0),
     formula: 'output = 1 if x ≥ 0, otherwise 0',
     blurb:
-      'The neuron from lesson 1: fully off or fully on. Easy to understand, but it has no slope anywhere except at the jump, so training methods that follow slopes (gradients) cannot learn from it.',
+      'The neuron from lesson 1: fully off or fully on. Easy to understand, but it is flat everywhere except at the jump, so its slope is 0 almost everywhere. Training methods that follow slopes (gradients) cannot learn from it.',
   },
   {
     key: 'sigmoid',

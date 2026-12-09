@@ -111,9 +111,10 @@ export default function StepsPage() {
         <code>
           w<sub>n+1</sub> = w<sub>n</sub> − rate × slope
         </code>
-        , with one rate for all of them. The rate must be small enough so the steepest weight
-        doesn't overshoot its goal, but large enough so the weight with the smallest slope can reach the goal
-        in a reasonable number of iterations.
+        , with one rate for all of them. The rate must be small enough that the steepest
+        weight does not jump further past its goal with each step, but large enough that the
+        weight with the smallest slope can reach the goal in a reasonable number of
+        iterations.
       </p>
 
       <h2>
@@ -317,8 +318,8 @@ export default function StepsPage() {
             Set the steepness to 100. With a plain rate of 0.07 the blue path now blows up
             within 8 steps. It needs a rate below 0.02, and at 0.015 it took 327 steps,
             crawling along w1. AdamW still reached the lowest point at step 89. Its path is
-            exactly the same at every steepness, because dividing by the typical slope size
-            cancels the steepness out.
+            practically the same at every steepness, because dividing by the typical slope
+            size cancels the steepness out.
           </li>
           <li>
             Set the steepness to 10. Now plain gradient descent can use a bigger rate, and at
@@ -340,9 +341,9 @@ export default function StepsPage() {
 
         <h2>In the GPT-2 run</h2>
         <p>
-          The checkpoint from your GPT-2 run showed the settings this page uses. The AdamW
-          optimizer had a rate of 0.0003, betas of (0.9, 0.999) and a weight decay of 0.1. The
-          betas set how quickly the two averages forget old slopes, the same values as here.
+          The checkpoint from the GPT-2 run shows how AdamW was set up there. It had a rate of
+          0.0003, betas of (0.9, 0.999) and a weight decay of 0.1. The betas set how quickly
+          the two averages forget old slopes, and this page uses the same values.
           For every one of the 124 million weights, the checkpoint also stored{' '}
           <code>exp_avg</code>, the average slope, and <code>exp_avg_sq</code>, the average of
           the squared slope, whose square root is the typical size. Those two extra numbers per

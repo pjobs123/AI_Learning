@@ -12,6 +12,11 @@ import NotFound from './pages/NotFound.jsx'
 import OverfittingPage from './pages/OverfittingPage.jsx'
 import TrainingPage from './pages/TrainingPage.jsx'
 import VectorsPage from './pages/VectorsPage.jsx'
+import TokensPage from './pages/TokensPage.jsx'
+import NextTokenPage from './pages/NextTokenPage.jsx'
+import AttentionPage from './pages/AttentionPage.jsx'
+import TransformerPage from './pages/TransformerPage.jsx'
+import Gpt2Page from './pages/Gpt2Page.jsx'
 
 export default function App() {
   return (
@@ -28,6 +33,11 @@ export default function App() {
         <Route path="backprop" element={<BackpropPage />} />
         <Route path="overfitting" element={<OverfittingPage />} />
         <Route path="vectors" element={<VectorsPage />} />
+        <Route path="tokens" element={<TokensPage />} />
+        <Route path="next-token" element={<NextTokenPage />} />
+        <Route path="attention" element={<AttentionPage />} />
+        <Route path="transformer" element={<TransformerPage />} />
+        <Route path="gpt2" element={<Gpt2Page />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

@@ -179,10 +179,10 @@ export default function ActivationPage() {
         </ul>
         <p>
           Why does the shape matter? Training adjusts the weights by following the slope of
-          the output. A step has no usable slope, while the smooth curves do. ReLU is
-          nearly flat for negative inputs and rises steadily for positive ones, which
-          keeps the slope usable in deep networks. Larger models such as GPT-2 use a
-          smoother relative of ReLU called GELU, but the idea is the same.
+          the output. A step has no usable slope, while the other three do. ReLU is flat
+          at 0 for negative inputs, but for positive inputs it rises steadily and never
+          flattens out, which keeps the slope usable in deep networks. Larger models such
+          as GPT-2 use a smoother relative of ReLU called GELU, but the idea is the same.
         </p>
       </section>
 

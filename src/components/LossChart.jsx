@@ -1,16 +1,17 @@
 const W = 560
 const H = 240
 const M = { left: 52, right: 16, top: 16, bottom: 40 }
-const Y_MAX = 0.3
-const Y_TICKS = [0, 0.1, 0.2, 0.3]
 const MAX_POINTS = 300
 
-// The loss after each training step. Steps run left to right.
+// The loss after each training step. Steps run left to right. The scale reaches at
+// least 0.3, and further if any loss is higher, so no point is cut off.
 export default function LossChart({ values }) {
   const last = values.length - 1
   const xMax = Math.max(last, 20)
+  const yMax = Math.max(0.3, Math.ceil(Math.max(...values) * 10) / 10)
+  const yTicks = Array.from({ length: Math.round(yMax * 10) + 1 }, (_, i) => i / 10)
   const px = (i) => M.left + (i / xMax) * (W - M.left - M.right)
-  const py = (v) => H - M.bottom - (Math.min(v, Y_MAX) / Y_MAX) * (H - M.top - M.bottom)
+  const py = (v) => H - M.bottom - (v / yMax) * (H - M.top - M.bottom)
 
   // Keep the line light when there are thousands of steps.
   const stride = Math.max(1, Math.ceil(values.length / MAX_POINTS))
@@ -23,11 +24,11 @@ export default function LossChart({ values }) {
 
   return (
     <svg className="diagram" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
-      {Y_TICKS.map((t) => (
+      {yTicks.map((t) => (
         <g key={t}>
           <line x1={M.left} y1={py(t)} x2={W - M.right} y2={py(t)} className="grid" />
           <text x={M.left - 8} y={py(t) + 4} textAnchor="end" className="tick">
-            {t}
+            {t === 0 ? 0 : t.toFixed(1)}
           </text>
         </g>
       ))}

@@ -8,8 +8,8 @@ export default function Home() {
 
       <section aria-label="Introduction">
         <p className="intro">
-          Artificial intelligence (AI) is likely the most transformative technology of the
-          twenty-first century. It is already used across many industries, and there are early
+          What is likely the most transformative technology of the twenty-first century is
+          Artificial Intelligence (AI). It is already used across many industries, and there are early
           signs that it is reducing jobs for entry-level office workers. More than a billion
           people now use AI to look up information and to help with everyday tasks. Some people
           have even “fallen in love” with an AI chatbot. Yet most people have no idea how

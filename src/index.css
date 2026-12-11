@@ -974,3 +974,54 @@ button.pressed {
 .epoch-chart {
   max-width: 560px;
 }
+
+/* Previous and next links at the bottom of every page */
+.lesson-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.lesson-nav-link {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  text-decoration: none;
+}
+
+.lesson-nav-link:hover {
+  border-color: var(--accent);
+  background: #eff6ff;
+}
+
+.lesson-nav-link.next {
+  grid-column: 2;
+  text-align: right;
+}
+
+.lesson-nav-label {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.lesson-nav-title {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+@media (max-width: 600px) {
+  .lesson-nav {
+    grid-template-columns: 1fr;
+  }
+
+  .lesson-nav-link.next {
+    grid-column: 1;
+  }
+}

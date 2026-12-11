@@ -21,8 +21,9 @@ export default function Home() {
           more complex than I would have liked.
         </p>
         <p className="intro">
-          Please contact me about any mistakes or suggestions for this material [contact link].
-          I would like this site to be useful and helpful to all who are interested.
+          Please contact me about any mistakes or suggestions for this material at{' '}
+          <a href="mailto:paul.joselow@gmail.com">paul.joselow@gmail.com</a>. I would like this
+          site to be useful and helpful to all who are interested.
         </p>
         <p className="intro">
           With caring and great regard,

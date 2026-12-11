@@ -1,4 +1,4 @@
-import { DIMS, project } from '../lib/vectors.js'
+import { DIMS, mainMeaning, project } from '../lib/vectors.js'
 
 const S = 460
 const C = S / 2
@@ -7,11 +7,7 @@ const R = 170
 const toScreen = (p) => ({ x: C + p.x * R, y: C + p.y * R })
 
 // The color of a sentence's dot is the meaning that contributes most to it.
-function mainColor(vec) {
-  let best = DIMS[0]
-  for (const d of DIMS) if (vec[d.key] > vec[best.key]) best = d
-  return best.color
-}
+const mainColor = (vec) => DIMS.find((d) => d.key === mainMeaning(vec)).color
 
 // Sentences with identical vectors would sit on exactly the same spot, so each
 // repeat is moved a little around a small ring to keep every dot visible.

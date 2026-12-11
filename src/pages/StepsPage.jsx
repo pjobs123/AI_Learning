@@ -111,7 +111,7 @@ export default function StepsPage() {
         <code>
           w<sub>n+1</sub> = w<sub>n</sub> − rate × slope
         </code>
-        , with one rate for all of them. The rate must be small enough that the steepest
+        , with the same rate used for all weights. The rate must be small enough that the steepest
         weight does not jump further past its goal with each step, but large enough that the
         weight with the smallest slope can reach the goal in a reasonable number of
         iterations.
@@ -127,7 +127,7 @@ export default function StepsPage() {
         </a>
       </h2>
       <p className="intro">
-        AdamW is the method the GPT-2 training run used. It changes the rule in three ways.
+        AdamW is the method the GPT-2 training run used. It changes the rule in three ways:
       </p>
       <ol className="intro">
         <li>

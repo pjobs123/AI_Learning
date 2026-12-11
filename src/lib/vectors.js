@@ -105,6 +105,14 @@ export function tokens(text) {
     .filter(Boolean)
 }
 
+// The meaning that contributes most to a vector. A tie goes to the meaning that comes
+// first in DIMS, which is also the order around the map.
+export function mainMeaning(vec) {
+  let best = DIMS[0]
+  for (const d of DIMS) if (vec[d.key] > vec[best.key]) best = d
+  return best.key
+}
+
 // Returns the sentence's vector, plus which words were used and which were not known.
 export function embed(text) {
   const vec = Object.fromEntries(DIMS.map((d) => [d.key, 0]))

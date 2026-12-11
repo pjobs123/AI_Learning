@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import VectorMap from '../components/VectorMap.jsx'
-import { DIMS, PRESETS, SENTENCES, embed, search } from '../lib/vectors.js'
+import { DIMS, PRESETS, SENTENCES, embed, mainMeaning, search } from '../lib/vectors.js'
 
 const TOP = 3
 const SHOW = 5
@@ -13,6 +13,13 @@ const link = (href, text) => (
 
 const fmt = (v) => (Math.abs(v) < 0.005 ? '0' : v.toFixed(2))
 
+// The parts of a vector that are not 0, largest first, for example "pets 2.6, sports 0.4".
+const vectorText = (vec) =>
+  DIMS.filter((d) => vec[d.key] > 0)
+    .sort((a, b) => vec[b.key] - vec[a.key])
+    .map((d) => `${d.name} ${vec[d.key].toFixed(1)}`)
+    .join(', ')
+
 export default function VectorsPage() {
   const inputId = useId()
   const [query, setQuery] = useState(PRESETS[0])
@@ -22,6 +29,7 @@ export default function VectorsPage() {
   const hasQuery = q.known.length > 0
   const ranked = [...results].sort((a, b) => b.score - a.score)
   const top = hasQuery ? ranked.slice(0, TOP) : []
+  const topIds = new Set(top.map((r) => r.id))
   const keyword = results
     .filter((r) => r.shared.length > 0)
     .sort((a, b) => b.shared.length - a.shared.length)
@@ -52,9 +60,9 @@ export default function VectorsPage() {
         instead of by matching words.
       </p>
       <p className="intro">
-        This page uses 32 short sentences and very simple vectors with 8 numbers, one for each
-        meaning around the map: accounts, devices, pets, eating, cooking, weather, travel and
-        sports. <strong>The vectors were set by hand for this lesson</strong>, the way you set
+        This page searches {SENTENCES.length} short sentences, which are all listed further
+        down the page. It uses very simple vectors with 8 numbers, one for each meaning around
+        the map: accounts, devices, pets, eating, cooking, weather, travel and sports. <strong>The vectors were set by hand for this lesson</strong>, the way you set
         weights by hand in lesson 3. Each word has a few numbers, so "password" is all
         accounts with a little devices, and "mouse" is part devices and part pets. A sentence's
         vector is the sum of its words' vectors. Words the page does not know are ignored. A
@@ -204,6 +212,44 @@ export default function VectorsPage() {
           The model's weights do not change. This is the prompt this page would build:
         </p>
         <pre className="prompt-box">{prompt || 'No known words, so there is nothing to retrieve.'}</pre>
+      </section>
+
+      <section className="panel test-panel" aria-labelledby="sentences-heading">
+        <h2 id="sentences-heading" className="panel-title">
+          The {SENTENCES.length} sentences
+        </h2>
+        <p className="caption">
+          These are all the sentences the search looks through, grouped by their strongest
+          meaning, in the same colors as their dots on the map. A tie goes to the meaning that
+          comes first around the map. Under each sentence are the parts of its vector that are
+          not 0.
+          {hasQuery && (
+            <>
+              {' '}The three in <strong>bold</strong> are the closest to your query.
+            </>
+          )}
+        </p>
+        <div className="sentence-groups">
+          {DIMS.map((d) => {
+            const items = results.filter((r) => mainMeaning(r.vec) === d.key)
+            return (
+              <div key={d.key} className="sentence-group">
+                <h3>
+                  <span className="swatch" style={{ background: d.color }} aria-hidden="true" />
+                  {d.name} ({items.length})
+                </h3>
+                <ul>
+                  {items.map((r) => (
+                    <li key={r.id} className={topIds.has(r.id) ? 'closest' : undefined}>
+                      {r.text}
+                      <span className="sentence-vec">{vectorText(r.vec)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          })}
+        </div>
       </section>
 
       <section className="try-this">

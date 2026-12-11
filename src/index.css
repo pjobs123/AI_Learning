@@ -1025,3 +1025,36 @@ button.pressed {
     grid-column: 1;
   }
 }
+
+/* The list of sentences (lesson 10) */
+.sentence-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 4px 24px;
+}
+
+.sentence-group h3 {
+  font-size: 1rem;
+  margin: 12px 0 4px;
+}
+
+.sentence-group ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  line-height: 1.4;
+}
+
+.sentence-group li {
+  margin-bottom: 6px;
+}
+
+.sentence-group li.closest {
+  font-weight: 700;
+}
+
+.sentence-vec {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: normal;
+  color: var(--muted);
+}

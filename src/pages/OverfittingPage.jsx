@@ -206,7 +206,7 @@ export default function OverfittingPage() {
               </select>
             </label>
             <label className="select-row">
-              <span>Data set #</span>
+              <span>Data set number</span>
               <NumberBox
                 value={settings.seed}
                 min={1}
@@ -215,8 +215,10 @@ export default function OverfittingPage() {
               />
             </label>
             <p className="caption">
-              Changing a setting starts over. The new points stay the same for a given data
-              set, so runs can be compared.
+              Changing a setting starts over. The data set number picks where the random
+              points fall. The same number always gives the same points, so runs can be
+              repeated and compared. “What the data set number does”, further down the page,
+              explains more.
             </p>
           </fieldset>
         </section>
@@ -264,6 +266,26 @@ export default function OverfittingPage() {
             less, or not yet.
           </li>
         </ul>
+
+        <h2>What the data set number does</h2>
+        <p>
+          The points are made with random numbers. Each point gets a random place along the
+          x axis, between −1 and 1, and then random scatter that moves it up or down from the
+          hidden pattern. As with the start number in lesson 8, the data set number is the
+          seed for those random numbers. So a given data set number, with a given number of
+          training points, always gives the same training points and the same 40 new points,
+          and the same run. A different number gives different points from the same hidden
+          pattern, with the same amount of scatter.
+        </p>
+        <p>
+          The new points come from their own random numbers, separate from the training
+          points, so they stay the same when you change the number of training points. That
+          way the loss on new points always measures the same thing, and runs with 10, 20 and
+          40 training points can be compared fairly. For a given number of hidden neurons, the
+          network also starts from the same weights whatever the data set, so the points are
+          the only thing the data set number changes. Trying several data sets shows that how
+          much a network overfits also depends on which points it happened to get.
+        </p>
 
         <h2>Why the loss on new points cannot reach 0</h2>
         <p>

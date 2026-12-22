@@ -200,8 +200,16 @@ export default function BackpropPage() {
           <fieldset>
             <legend>Starting point</legend>
             <label className="select-row">
-              <span>Start #</span>
-              <NumberBox value={seed} min={1} max={MAX_SEED} onChange={startAt} />
+              <span>
+                Start number<span aria-hidden="true">*</span>
+              </span>
+              <NumberBox
+                value={seed}
+                min={1}
+                max={MAX_SEED}
+                onChange={startAt}
+                aria-describedby="start-number-note"
+              />
             </label>
             <div className="button-row">
               <button type="button" onClick={() => startAt(seed >= MAX_SEED ? 1 : seed + 1)}>
@@ -211,10 +219,12 @@ export default function BackpropPage() {
                 Reset
               </button>
             </div>
-            <p className="caption">
-              Each start number gives the same nine random numbers every time. The network
-              cannot start at all zeros, as it did before, because then both hidden neurons
-              would stay identical forever.
+            <p className="caption" id="start-number-note">
+              <span aria-hidden="true">* </span>Before training, each of the nine numbers is set
+              to a random value between −1 and 1. The start number picks which random values,
+              and the same start number always gives the same ones. Until you train, the diagram
+              shows them: the weights on the lines and the biases under the neurons. “Why the
+              start is random”, further down the page, explains more.
             </p>
           </fieldset>
 
@@ -262,7 +272,7 @@ export default function BackpropPage() {
         >
           Step {steps}: loss = {fmt(loss)}. {right} of 4 answers round to the right result.
           {maybeStuck &&
-            ' The loss has stopped falling well short of zero. This start may be stuck in a flat or shallow spot. Try another start.'}
+            ' The loss has stopped falling well short of zero. This starting point may be stuck in a flat or shallow spot. Try another start number.'}
         </div>
 
         <div className="progress-grid">
@@ -343,7 +353,7 @@ export default function BackpropPage() {
         <h2>Try this</h2>
         <ul>
           <li>
-            Start #8 is already loaded. Press “Run 100” a few times and watch the loss and
+            Start number 8 is already loaded. Press “Run 100” a few times and watch the loss and
             the Output column. In my test, all four answers are right after about 110
             steps, and the loss is under 0.02 after about 170. Hidden 1 and hidden 2 are
             not told what to do, yet they end up giving the output neuron two useful
@@ -356,19 +366,48 @@ export default function BackpropPage() {
             the output is near 0 gets almost no error signal, and does almost no learning.
           </li>
           <li>
-            Try Next start several times, and train each for 1000 steps. In my test, 84 of
-            the 99 starts had learned XOR by step 1000. Some of the others are only slow.
-            A few do not learn at all. Start #3 stays at 3 of 4 right with a loss of about
-            0.17, and starts #15 and #19 stay at 2 of 4 with a loss of about 0.13. They
-            were still there after 8,000 steps. Gradient descent only goes downhill, so it
+            Press “Next start” several times, and train each start for 1000 steps. In my test,
+            84 of the 99 start numbers had learned XOR by step 1000. Some of the others are
+            only slow. A few do not learn at all. Start number 3 stays at 3 of 4 right with a
+            loss of about 0.17, and start numbers 15 and 19 stay at 2 of 4 with a loss of
+            about 0.13. They were still there after 8,000 steps. Gradient descent only goes downhill, so it
             can settle in a dip that is not the lowest point.
           </li>
           <li>
-            On start #8, compare a low rate of 0.5 with a high rate of 10. Both learn XOR.
+            On start number 8, compare a low rate of 0.5 with a high rate of 10. Both learn XOR.
             In my test, all four answers were right after about 1,100 steps at 0.5 and
             after about 60 steps at 10.
           </li>
         </ul>
+
+        <h2>Why the start is random</h2>
+        <p>
+          Training has to begin somewhere, so before the first step each of the nine numbers is
+          given a starting value. On this page they are random, between −1 and 1. They cannot
+          all start at 0, as the single neurons in lessons 4 and 6 did. With all nine at 0,
+          every output would be 0.5, the slopes from the four examples would cancel out
+          exactly, and no number would ever change.
+        </p>
+        <p>
+          That is one case of a wider problem. Whenever hidden 1 and hidden 2 start with the
+          same three numbers and the same weight to the output, they get the same error
+          signals and take the same steps, so they stay the same forever. The network then
+          works as if it had only one hidden neuron, and one hidden neuron cannot solve XOR.
+          Random starting values make the two hidden neurons different from the beginning, so
+          they can learn to do different jobs. Real networks, including GPT-2, also start from
+          random weights.
+        </p>
+        <p>
+          A computer makes random numbers with a formula. The formula is fed a starting
+          number, often called a seed, and the same seed always gives the same random numbers.
+          The “Random start” button in lesson 4 gave different numbers every time you pressed
+          it. Here the start number is the seed, so each set of random starting values has a
+          number and can be picked again. Start number 8 always begins from the same nine
+          values, and at the same rate it always trains the same way. That is why the results
+          in “Try this” can be repeated. A different start number gives different starting
+          values, and as “Try this” shows, some starting points train well while others get
+          stuck.
+        </p>
 
         <h2>Why this worked for XOR</h2>
         <p>

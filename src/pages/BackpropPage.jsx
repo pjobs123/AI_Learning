@@ -41,6 +41,19 @@ const FIELDS = {
 // Show 0 instead of -0.000 for tiny numbers.
 const fmt = (v, d = 3) => (Math.abs(v) < 5 * 10 ** (-d - 1) ? 0 : v).toFixed(d)
 
+// A negative number goes in brackets inside a worked sum.
+const bracket = (s) => (s.startsWith('-') ? `(${s})` : s)
+const term = (v, d = 3) => bracket(fmt(v, d))
+
+// Written as on the diagram's arrows: three decimals, or three significant digits under 0.1.
+const short = (v) =>
+  Math.abs(v) >= 0.1 || v === 0 ? fmt(v, 3) : v.toLocaleString('en-US', { maximumSignificantDigits: 3 })
+
+// Four significant digits, however small the number is.
+const sig = (v) => (v === 0 ? '0' : v.toLocaleString('en-US', { maximumSignificantDigits: 4 }))
+// Four decimal places, or four significant digits when that would hide a small number.
+const precise = (v) => (Math.abs(v) >= 0.01 ? fmt(v, 4) : sig(v))
+
 export default function BackpropPage() {
   const [seed, setSeed] = useState(DEFAULT_SEED)
   const [path, setPath] = useState(() => [randomNet(DEFAULT_SEED)])
@@ -79,7 +92,13 @@ export default function BackpropPage() {
   }
 
   const miss = one.o - target
-  const sigmoidSlopeOut = one.o * (1 - one.o)
+
+  // For following a small change in hidden 1's total through to the loss.
+  const slopeOut = one.o * (1 - one.o)
+  const slopeH1 = one.h1 * (1 - one.h1)
+  const outputRise = 0.01 * slopeH1
+  const totalChange = outputRise * net.out.w1
+  const lossChange = totalChange * one.delta.out
 
   return (
     <article>
@@ -105,8 +124,8 @@ export default function BackpropPage() {
         and so had the opposite sign. Backpropagation first finds the error signal of the
         output neuron, using two simple rules: the slope of a squared miss is 2 × the miss,
         and the slope of a sigmoid is output × (1 − output). It then passes that error signal
-        back to each hidden neuron, scaled by the weight that connects them, which is the
-        chain rule from calculus. Once every neuron has its error signal, the slope of each
+        back to each hidden neuron, scaled by the weight that connects them and by the hidden
+        neuron's own sigmoid slope, which is the chain rule from calculus. Once every neuron has its error signal, the slope of each
         weight is just the neuron's error signal times the input on that weight. Then every number takes a step as in lesson 7. To keep it simple, this page
         uses plain gradient descent,{' '}
         <code>
@@ -120,6 +139,11 @@ export default function BackpropPage() {
       <div className="neuron-layout">
         <section aria-label="Network" className="panel">
           <BackpropDiagram net={net} x={x} one={one} mode={mode} />
+          <p className="caption">
+            The arrows on the lines show the way values flow, from the inputs to the output.
+            {mode === 'backward' &&
+              ` Each dashed arrow carries the output neuron's δ, multiplied by the weight on that line, back to a hidden neuron. The hidden neuron then multiplies what arrives by its sigmoid slope to get its own δ. For hidden 1 that is ${short(one.delta.out * net.out.w1)} × ${short(slopeH1)} = ${Math.abs(one.delta.h1) >= 0.001 ? fmt(one.delta.h1) : short(one.delta.h1)}.`}
+          </p>
           <p className="caption">
             The output is a number between 0 and 1. An output of 0.5 or more counts as 1, and
             below 0.5 counts as 0.
@@ -141,36 +165,72 @@ export default function BackpropPage() {
 
           <div className="worked">
             <h2 className="panel-title">The backward pass for x1 = {x[0]}, x2 = {x[1]}</h2>
+            <p>
+              The two small circles on the left of the diagram are the inputs, x1 and x2, which
+              go into both hidden neurons. You pick their values with the checkboxes above. The
+              weights are the numbers on the lines, and the biases are under the neurons. They
+              start as random values, and training changes them.
+            </p>
             <ol>
               <li>
-                <strong>Forward.</strong> Hidden 1 gives {fmt(one.h1)}, hidden 2 gives{' '}
-                {fmt(one.h2)}, and the output is <strong>{fmt(one.o)}</strong>. XOR should give{' '}
-                <strong>{target}</strong>, so the miss is {fmt(one.o)} − {target} = {fmt(miss)}.
+                <strong>Forward.</strong> Each neuron multiplies each of its inputs by the
+                weight on that line, and adds these and its bias to get its total. The sigmoid
+                (lesson 2) turns the total into the neuron's output, between 0 and 1.
+                <ul>
+                  <li>
+                    Hidden 1: total = weight × x1 + weight × x2 + bias = {term(net.h1.w1)} ×{' '}
+                    {x[0]} + {term(net.h1.w2)} × {x[1]} + {term(net.h1.b)} ={' '}
+                    {fmt(one.total.h1)}, and output = sigmoid({fmt(one.total.h1)}) ={' '}
+                    <strong>{fmt(one.h1, 4)}</strong>.
+                  </li>
+                  <li>
+                    Hidden 2: total = {term(net.h2.w1)} × {x[0]} + {term(net.h2.w2)} × {x[1]} +{' '}
+                    {term(net.h2.b)} = {fmt(one.total.h2)}, and output = sigmoid(
+                    {fmt(one.total.h2)}) = <strong>{fmt(one.h2, 4)}</strong>.
+                  </li>
+                  <li>
+                    Output neuron: its inputs are the outputs of the two hidden neurons. total ={' '}
+                    {term(net.out.w1)} × {fmt(one.h1, 4)} + {term(net.out.w2)} ×{' '}
+                    {fmt(one.h2, 4)} + {term(net.out.b)} = {fmt(one.total.out)}, and output =
+                    sigmoid({fmt(one.total.out)}) = <strong>{fmt(one.o, 4)}</strong>.
+                  </li>
+                </ul>
+                XOR should give <strong>{target}</strong>, so the miss is {fmt(one.o, 4)} −{' '}
+                {target} = {fmt(miss, 4)}.
               </li>
               <li>
                 <strong>Error signal at the output.</strong> δ<sub>output</sub> = 2 × miss ×
-                output × (1 − output) = 2 ×{' '}
-                {fmt(miss)} × {fmt(sigmoidSlopeOut)} = <strong>{fmt(one.delta.out)}</strong>.
-                The last factor, output × (1 − output), is the slope of the sigmoid.
+                output × (1 − output) = 2 × {term(miss, 4)} × {fmt(one.o, 4)} × (1 −{' '}
+                {fmt(one.o, 4)}) = <strong>{fmt(one.delta.out, 4)}</strong>. The part output × (1
+                − output) is the slope of the sigmoid.
               </li>
               <li>
                 <strong>Pass it back to hidden 1.</strong> δ<sub>hidden 1</sub> = δ
-                <sub>output</sub> × the weight from hidden 1 to the output × hidden 1's sigmoid
-                slope = {fmt(one.delta.out)} ×{' '}
-                {fmt(net.out.w1)} × {fmt(one.h1 * (1 - one.h1))} ={' '}
-                <strong>{fmt(one.delta.h1)}</strong>.
+                <sub>output</sub> × the weight from hidden 1 to the output × hidden 1's output ×
+                (1 − hidden 1's output) = {term(one.delta.out, 4)} × {term(net.out.w1)} ×{' '}
+                {fmt(one.h1, 4)} × (1 − {fmt(one.h1, 4)}) ={' '}
+                <strong>{fmt(one.delta.h1, 4)}</strong>. “Where a hidden neuron's error signal
+                comes from”, further down the page, explains why.
               </li>
               <li>
                 <strong>Pass it back to hidden 2.</strong> δ<sub>hidden 2</sub> ={' '}
-                {fmt(one.delta.out)} ×{' '}
-                {fmt(net.out.w2)} × {fmt(one.h2 * (1 - one.h2))} ={' '}
-                <strong>{fmt(one.delta.h2)}</strong>.
+                {term(one.delta.out, 4)} × {term(net.out.w2)} × {fmt(one.h2, 4)} × (1 −{' '}
+                {fmt(one.h2, 4)}) = <strong>{fmt(one.delta.h2, 4)}</strong>.
               </li>
               <li>
-                <strong>Slope of each weight</strong> = its neuron's error signal × the input on that
-                weight. Every number's slope for this example is in the table below.
+                <strong>Slope of each weight</strong> = the error signal of the neuron the weight
+                leads into × the input coming along it. For the weight from x1 to hidden 1 that
+                is δ<sub>hidden 1</sub> × x1 = {term(one.delta.h1, 4)} × {x[0]} ={' '}
+                {fmt(one.grad.h1.w1, 4)}. For the weight from hidden 1 to the output it is δ
+                <sub>output</sub> × hidden 1's output = {term(one.delta.out, 4)} ×{' '}
+                {fmt(one.h1, 4)} = {fmt(one.grad.out.w1, 4)}. A bias counts its input as 1. All
+                nine slopes are in the table further down.
               </li>
             </ol>
+            <p className="caption">
+              The numbers are rounded, so working them out by hand can differ slightly in the
+              last digit.
+            </p>
           </div>
         </section>
 
@@ -379,6 +439,79 @@ export default function BackpropPage() {
             after about 60 steps at 10.
           </li>
         </ul>
+
+        <h2>Where a hidden neuron's error signal comes from</h2>
+        <p>
+          A neuron's error signal answers one question: if its total went up a little, how much
+          would the loss go up? Here the loss is the squared miss for one example. This section
+          uses the example on the diagram now, x1 = {x[0]} and x2 = {x[1]}, and its numbers
+          change with the diagram. They are easiest to follow before any training (press
+          “Reset”).
+        </p>
+        <p>These numbers are on the diagram:</p>
+        <ul>
+          <li>
+            With “Forward” chosen under “Show in the neurons”: hidden 1's output,{' '}
+            {fmt(one.h1)}, and the network's output, {fmt(one.o)}.
+          </li>
+          <li>On the line from hidden 1 to the output: its weight, {fmt(net.out.w1, 2)}.</li>
+          <li>
+            With “Backward” chosen: δ<sub>output</sub>, {fmt(one.delta.out)}, in the output
+            neuron, and δ<sub>hidden 1</sub>, {fmt(one.delta.h1)}, in hidden 1.
+          </li>
+        </ul>
+        <p>
+          The rest is worked out from these, with an extra decimal place. XOR should give{' '}
+          {target} for these inputs, so the miss is {precise(one.o)} − {target} ={' '}
+          {precise(miss)}.
+        </p>
+        <p>The output neuron's total affects the loss in two links:</p>
+        <ul>
+          <li>
+            It changes the output. The slope of the sigmoid there is output × (1 − output) ={' '}
+            {precise(one.o)} × (1 − {precise(one.o)}) = {precise(slopeOut)}.
+          </li>
+          <li>
+            The output changes the loss. The slope of the squared miss is 2 × miss = 2 ×{' '}
+            {bracket(precise(miss))} = {precise(2 * miss)}.
+          </li>
+        </ul>
+        <p>
+          Multiplying the two gives δ<sub>output</sub> = {precise(slopeOut)} ×{' '}
+          {bracket(precise(2 * miss))} = {precise(one.delta.out)}.
+        </p>
+        <p>
+          Hidden 1's total affects the loss only through the output neuron, so there is one more
+          link to follow. Raise hidden 1's total by 0.01 and see what happens:
+        </p>
+        <ul>
+          <li>
+            Hidden 1's output goes up by about 0.01 × {precise(slopeH1)} = {sig(outputRise)}.
+            The {precise(slopeH1)} is its sigmoid slope, {precise(one.h1)} × (1 −{' '}
+            {precise(one.h1)}).
+          </li>
+          <li>
+            The output neuron's total changes by {sig(outputRise)} × {term(net.out.w1)} ={' '}
+            {sig(totalChange)}. The {fmt(net.out.w1)} is the weight from hidden 1 to the
+            output.
+          </li>
+          <li>
+            The loss changes by {bracket(sig(totalChange))} × {bracket(precise(one.delta.out))}{' '}
+            = {sig(lossChange)}. The {precise(one.delta.out)} is δ<sub>output</sub>.
+          </li>
+        </ul>
+        <p>
+          So raising hidden 1's total by 0.01 changes the loss by about {sig(lossChange)}, which
+          is {precise(one.delta.h1)} for each 1. That is δ<sub>hidden 1</sub>. It is the same as
+          multiplying the three slopes along the way, {precise(slopeH1)} × {term(net.out.w1)} ×{' '}
+          {bracket(precise(one.delta.out))} = {precise(one.delta.h1)}. Multiplying slopes along a
+          chain of links like this is the chain rule. Hidden 2 works the same way, with its own
+          sigmoid slope and its own weight to the output.
+        </p>
+        <p className="caption">
+          The numbers are rounded, so working them out by hand can differ slightly in the last
+          digit.
+        </p>
 
         <h2>Why the start is random</h2>
         <p>

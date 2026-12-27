@@ -35,13 +35,13 @@ export function forward(net, x) {
   const h1 = sigmoid(zh1)
   const h2 = sigmoid(zh2)
   const zo = net.out.w1 * h1 + net.out.w2 * h2 + net.out.b
-  return { h1, h2, o: sigmoid(zo) }
+  return { h1, h2, o: sigmoid(zo), total: { h1: zh1, h2: zh2, out: zo } }
 }
 
 // The backward pass for one example. The "error signal" (delta) is the slope of the loss with
 // respect to a neuron's total, found by starting at the output and passing it back.
 export function backward(net, x, target) {
-  const { h1, h2, o } = forward(net, x)
+  const { h1, h2, o, total } = forward(net, x)
   const miss = o - target
   const loss = miss * miss
 
@@ -56,6 +56,7 @@ export function backward(net, x, target) {
     h1,
     h2,
     o,
+    total,
     loss,
     delta: { out: dOut, h1: dH1, h2: dH2 },
     grad: {

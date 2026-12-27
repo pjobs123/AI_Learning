@@ -1,3 +1,5 @@
+import { arrowHead } from '../lib/arrowHead.js'
+
 const W = 720
 const H = 340
 const R = 38
@@ -17,26 +19,27 @@ const OUT = { x: 620, y: 170 }
 // Point a fraction t of the way from a to b.
 const along = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t })
 
+// A weight: a line from one circle to the next, with an arrow showing which way values flow.
 function Connection({ from, to, weight, t, fromR, toR }) {
   const dx = to.x - from.x
   const dy = to.y - from.y
   const len = Math.hypot(dx, dy)
-  const a = { x: from.x + (dx / len) * fromR, y: from.y + (dy / len) * fromR }
-  const b = { x: to.x - (dx / len) * toR, y: to.y - (dy / len) * toR }
+  const u = { x: dx / len, y: dy / len }
+  const a = { x: from.x + u.x * fromR, y: from.y + u.y * fromR }
+  const b = { x: to.x - u.x * toR, y: to.y - u.y * toR }
   const label = along(a, b, t)
+  const width = 1 + Math.min(Math.abs(weight), 2) * 3.5
+  const color = weight >= 0 ? POSITIVE : NEGATIVE
+  // The tip stops just outside the neuron's outline.
+  const head = arrowHead({ x: b.x - u.x * 2, y: b.y - u.y * 2 }, u, 10 + width, 5 + width / 2)
   return (
     <g>
-      <line
-        x1={a.x}
-        y1={a.y}
-        x2={b.x}
-        y2={b.y}
-        stroke={weight >= 0 ? POSITIVE : NEGATIVE}
-        strokeWidth={1 + Math.min(Math.abs(weight), 2) * 3.5}
-        strokeLinecap="round"
-        opacity={0.7}
-      />
-      <text x={label.x} y={label.y - 5} textAnchor="middle" className="weight-label halo">
+      <g opacity={0.7}>
+        <line x1={a.x} y1={a.y} x2={head.base.x} y2={head.base.y} stroke={color} strokeWidth={width} />
+        <polygon points={head.points} fill={color} />
+      </g>
+      {/* Thicker lines push their numbers further out. */}
+      <text x={label.x} y={label.y - 4 - width / 2} textAnchor="middle" className="weight-label halo">
         {weight.toFixed(2)}
       </text>
     </g>
@@ -69,14 +72,15 @@ function Neuron({ pos, name, value, bias }) {
 }
 
 export default function NetworkDiagram({ net, x, result }) {
-  const label = `Network with inputs ${x[0]} and ${x[1]}. Hidden neuron 1 gives ${result.h1}, hidden neuron 2 gives ${result.h2}, and the output neuron gives ${result.out}.`
+  const label = `Network with inputs ${x[0]} and ${x[1]}. Hidden neuron 1 gives ${result.h1}, hidden neuron 2 gives ${result.h2}, and the output neuron gives ${result.out}. Arrows point from the inputs through the hidden neurons to the output.`
 
   return (
     <svg className="diagram" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
-      {/* Input -> hidden connections */}
+      {/* Input -> hidden connections. The two that cross carry their numbers near the far
+          end, so they stay apart. */}
       <Connection from={IN[0]} to={HID[0]} weight={net.h1.w1} t={0.6} fromR={26} toR={R} />
-      <Connection from={IN[1]} to={HID[0]} weight={net.h1.w2} t={0.45} fromR={26} toR={R} />
-      <Connection from={IN[0]} to={HID[1]} weight={net.h2.w1} t={0.45} fromR={26} toR={R} />
+      <Connection from={IN[1]} to={HID[0]} weight={net.h1.w2} t={0.72} fromR={26} toR={R} />
+      <Connection from={IN[0]} to={HID[1]} weight={net.h2.w1} t={0.72} fromR={26} toR={R} />
       <Connection from={IN[1]} to={HID[1]} weight={net.h2.w2} t={0.6} fromR={26} toR={R} />
 
       {/* Hidden -> output connections */}

@@ -137,6 +137,12 @@ h1 {
   fill: var(--muted);
 }
 
+/* The values on the dashed arrows in lesson 8 */
+.diagram .passed-label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
 .diagram .node-label {
   font-size: 16px;
   font-weight: 600;
@@ -617,6 +623,11 @@ select {
 
 .worked li {
   margin-bottom: 6px;
+}
+
+.worked ul {
+  padding-left: 18px;
+  margin: 6px 0;
 }
 
 .progress-grid {
